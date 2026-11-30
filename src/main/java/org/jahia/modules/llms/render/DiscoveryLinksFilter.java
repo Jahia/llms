@@ -33,6 +33,7 @@ public class DiscoveryLinksFilter extends AbstractFilter {
 
     private static final Logger LOGGER = LoggerFactory.getLogger(DiscoveryLinksFilter.class);
     private static final String MODULE = "llms";
+    static final float PRIORITY = 16.1f;
 
     private final LlmsService llms;
 
@@ -44,8 +45,10 @@ public class DiscoveryLinksFilter extends AbstractFilter {
     @Activate
     public DiscoveryLinksFilter(@Reference LlmsService llms) {
         this.llms = llms;
-        // The same place in the chain as the filter of the sitemap module that writes the robots meta tag.
-        setPriority(17);
+        // Inside the HTML cache (above 16), and after SeoUrlFilter of site-settings-seo (16.2): execute runs
+        // from the highest priority down, and that filter writes no canonical or hreflang link in a head
+        // that already has a rel="alternate" link.
+        setPriority(PRIORITY);
         // Pages, and the contents shown as a page of their own.
         setApplyOnNodeTypes("jnt:page,jmix:mainResource");
         setApplyOnConfigurations("page");
