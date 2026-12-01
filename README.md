@@ -256,7 +256,8 @@ https://www.example.com/news/launch.md       a vanity URL (/news/launch) as Mark
 
 The second names the nearest llms.txt going up: the one of the section, else the one of the site. The
 links are cached with the page: a site that gets its first llms.txt shows the second link on a page once
-the cache of that page is renewed.
+the cache of that page is renewed. The filter that writes them runs after the filter of site-settings-seo,
+so a page keeps its canonical and hreflang links.
 
 ## Configuration
 

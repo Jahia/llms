@@ -1,5 +1,16 @@
 # Changelog
 
+## 2.0.1 (unreleased)
+
+### Fixed
+
+* With site-settings-seo, pages had no `<link rel="canonical">` and no `<link rel="alternate" hreflang>`
+  ([#43](https://github.com/Jahia/llms/issues/43)). The markdown discovery link was written before
+  `SeoUrlFilter` ran, and that filter writes nothing in a `<head>` that already has a `rel="alternate"`
+  link. The discovery links filter now runs after it (priority 16.1, was 17), still inside the HTML
+  cache. If you set `discoveryLinks=false` as a workaround, set it back to `true` after the upgrade. If a
+  page still has no canonical link, flush the HTML cache.
+
 ## 2.0.0 (2026-11-24)
 
 A major version. 1.0.0 was an editor for one file, llms.txt, and a servlet that served it. 2.0.0
