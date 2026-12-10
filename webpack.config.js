@@ -53,6 +53,7 @@ module.exports = (env, argv) => {
             new CycloneDxWebpackPlugin({specVersion: '1.4', rootComponentType: 'library', outputLocation: './bom'})
         ],
         mode: isProduction ? 'production' : 'development',
-        devtool: isProduction ? 'source-map' : 'eval-source-map'
+        // No source map in the shipped bundle: only the development build keeps one.
+        devtool: isProduction ? false : 'eval-source-map'
     };
 };

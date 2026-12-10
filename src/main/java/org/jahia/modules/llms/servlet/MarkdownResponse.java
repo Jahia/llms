@@ -38,6 +38,9 @@ public final class MarkdownResponse {
         String etag = LlmsServlet.etag(markdown.getBytes(StandardCharsets.UTF_8));
         response.setHeader("ETag", etag);
         response.setHeader("X-Content-Type-Options", "nosniff");
+        // The address in the front matter, the text and the Link header is built from the Host of the request
+        // (onHost): a shared cache must not give the Markdown written for one host to a request for another.
+        response.addHeader("Vary", "Host");
         // The page itself is the reference: this is another form of it, not another page. And the
         // llms.txt of the site describes it, said in a header since Markdown has no <head> to say it in.
         response.setHeader("Link", DiscoveryLinks.header(canonical, llmsHref(siteKey)));
