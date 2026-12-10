@@ -39,6 +39,7 @@ import javax.jcr.query.Query;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
@@ -120,6 +121,11 @@ public class LlmsService {
     /** The generations started from the panel, by identifier, kept a while after they end. */
     private final Map<String, GenerationJob> jobs = new ConcurrentHashMap<>();
     private static final long JOB_LIFETIME_NANOS = TimeUnit.MINUTES.toNanos(15);
+    /**
+     * The most generations kept at once, running or finished. A finished one holds its whole file in
+     * memory, so without a cap a user who may generate could fill the heap in fifteen minutes.
+     */
+    static final int MAX_KEPT_JOBS = 20;
     /** The most sections the panel is given to choose from. */
     private static final int MAX_SECTIONS = 100;
     private final ExecutorService jobRunner = Executors.newCachedThreadPool(runnable -> {
@@ -488,7 +494,7 @@ public class LlmsService {
      * @throws IllegalStateException when a generation of the same site, or too many generations, are running
      */
     public String startFullGeneration(String siteKey, String sectionPath, String language, String baseUrl, String renderBase) {
-        jobs.values().removeIf(old -> old.ageNanos() > JOB_LIFETIME_NANOS);
+        forgetOldJobs(jobs, JOB_LIFETIME_NANOS, MAX_KEPT_JOBS);
         String scope = scopeOf(siteKey, sectionPath);
         if (!running.add(scope)) {
             throw new IllegalStateException("A generation of llms-full.txt is already running for this site");
@@ -529,6 +535,28 @@ public class LlmsService {
             throw new IllegalStateException(BUSY);
         }
         return job.id();
+    }
+
+    /**
+     * Forgets the generations that are too old, then the oldest finished ones, so that one more fits under
+     * the cap. A generation still running is never forgotten: the slots of the module already bound them.
+     *
+     * @param kept          the generations kept
+     * @param lifetimeNanos how long a generation is kept at most
+     * @param cap           the most generations kept once the new one is added
+     */
+    static void forgetOldJobs(Map<String, GenerationJob> kept, long lifetimeNanos, int cap) {
+        kept.values().removeIf(old -> old.ageNanos() > lifetimeNanos);
+        int excess = kept.size() - (cap - 1);
+        if (excess > 0) {
+            kept.values().stream()
+                    .filter(GenerationJob::isFinished)
+                    .sorted(Comparator.comparingLong(GenerationJob::ageNanos).reversed())
+                    .limit(excess)
+                    .map(GenerationJob::id)
+                    .toList()
+                    .forEach(kept::remove);
+        }
     }
 
     /**

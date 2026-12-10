@@ -84,6 +84,13 @@ public final class GenerationJob implements LlmsService.Progress {
         return System.nanoTime() - createdNanos;
     }
 
+    /**
+     * @return whether the job is over, with a file or with an error: only then may it be forgotten
+     */
+    boolean isFinished() {
+        return finished;
+    }
+
     @Override
     public void started(List<SiteWalker.Page> listed) {
         AtomicReferenceArray<PageState> all = new AtomicReferenceArray<>(listed.size());
