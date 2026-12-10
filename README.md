@@ -430,6 +430,11 @@ reads: `j:llms` in live and both URLs, and it links to the panel.
 - **A site may raise its own numbers.** A site administrator can set `maxPages` and `maxMainResources`
   up to 2000 whatever the module configuration says. A generation stays bounded by the limits of the
   server: time, size, pages rendered at once.
+- **A saved file is a snapshot.** The text is written when an editor saves it, and the module watches
+  nothing afterwards. If a page is unpublished, closed to visitors or marked **No index** later, a file
+  already saved keeps listing it, and still serves the text, until somebody generates and saves the file
+  again. After such a change, generate and save the files of the site again. The panel's status compares
+  the saved text with the served text, not with what visitors may read now.
 - **Large sites.** The query that finds the contents shown as a page was not measured on a large
   repository.
 - **Markdown versions of pages** are kept by Jahia's cache, not by the module. They were not measured on
