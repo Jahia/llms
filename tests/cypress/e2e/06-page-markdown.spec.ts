@@ -64,6 +64,8 @@ describe('the Markdown version of a page (page.html.md)', () => {
             expect(response.status).to.eq(200);
             expect(response.headers['content-type']).to.match(/^text\/markdown;\s*charset=utf-8$/i);
             expect(response.headers['x-content-type-options']).to.eq('nosniff');
+            // The address in the file is built from the Host of the request: a shared cache must key on it.
+            expect(response.headers.vary, 'Vary').to.match(/(^|,\s*)host(\s*,|$)/i);
             // What names the page to a reader that only has the file: its title, the address of the page
             // as HTML, which is the one to quote, and the day it was last published.
             expect(response.body.startsWith(`---\ntitle: "About us"\nurl: "${Cypress.config('baseUrl')}${ABOUT}"\n`), 'header').to.eq(true);
@@ -103,7 +105,19 @@ describe('the Markdown version of a page (page.html.md)', () => {
 
     it('answers 304 to a conditional request for an unchanged page', () => {
         fetchFile(`${ABOUT}.md`).then(first => {
-            fetchFile(`${ABOUT}.md`, {'If-None-Match': first.headers.etag as string}).its('status').should('eq', 304);
+            fetchFile(`${ABOUT}.md`, {'If-None-Match': first.headers.etag as string}).then(second => {
+                expect(second.status).to.eq(304);
+                // A cache that stores the 304 must still know which Host it was answered for.
+                expect(second.headers.vary, 'Vary').to.match(/(^|,\s*)host(\s*,|$)/i);
+            });
+        });
+    });
+
+    it('gives the same page a different address in the file for a different Host, under Vary: Host', () => {
+        fetchFile('/home/about.html.md', {Host: `${SITE}.test`.toLowerCase()}).then(response => {
+            expect(response.status).to.eq(200);
+            expect(response.headers.vary, 'Vary').to.match(/(^|,\s*)host(\s*,|$)/i);
+            expect(response.body).to.contain(`url: "http://${SITE}.test`.toLowerCase());
         });
     });
 
