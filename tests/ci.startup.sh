@@ -16,7 +16,7 @@ echo " TESTS_IMAGE: ${TESTS_IMAGE}"
 echo " JAHIA_IMAGE: ${JAHIA_IMAGE}"
 echo " MODULE_ID: ${MODULE_ID}"
 echo " JAHIA_URL: ${JAHIA_URL}"
-echo " SUPER_USER_PASSWORD: ${SUPER_USER_PASSWORD}"
+# The super-user password is not printed: a CI log is readable by more people than the secret.
 
 version=$(node -p "require('./package.json').devDependencies['@jahia/cypress']")
 echo Using @jahia/cypress@$version...

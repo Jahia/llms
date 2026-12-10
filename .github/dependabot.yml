@@ -4,6 +4,9 @@ updates:
     directory: "/"
     schedule:
       interval: "weekly"
+    # A version published in the last 7 days is not proposed yet: a hijacked release is usually pulled within days.
+    cooldown:
+      default-days: 7
     groups:
       maven-dependencies:
         patterns:
@@ -20,6 +23,8 @@ updates:
     directory: "/"
     schedule:
       interval: "weekly"
+    cooldown:
+      default-days: 7
     groups:
       npm-dependencies:
         patterns:
@@ -68,3 +73,10 @@ updates:
       # husky 9 drops the package.json "husky.hooks" config; needs a .husky/ migration
       - dependency-name: "husky"
         update-types: ["version-update:semver-major"]
+  # The workflow actions are pinned to a commit SHA, so something has to propose their updates.
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+    cooldown:
+      default-days: 7

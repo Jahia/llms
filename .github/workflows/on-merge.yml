@@ -23,8 +23,9 @@ jobs:
         username: ${{ secrets.GH_PACKAGES_USERNAME }}
         password: ${{ secrets.GH_PACKAGES_TOKEN }}
     steps:
-      - uses: actions/checkout@v7
-      - uses: jahia/jahia-modules-action/build@v2
+      # Actions are pinned to a commit: a tag can be moved, a SHA cannot. Dependabot (github-actions) bumps them.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: jahia/jahia-modules-action/build@78e6173d53938f3ca1067f426d97be477961eb23 # v2
         with:
           nexus_username: ${{ secrets.NEXUS_USERNAME }}
           nexus_password: ${{ secrets.NEXUS_PASSWORD }}
@@ -36,7 +37,7 @@ jobs:
     container:
       image: cyclonedx/cyclonedx-cli:0.24.2
     steps:
-      - uses: jahia/jahia-modules-action/sbom-processing@v2
+      - uses: jahia/jahia-modules-action/sbom-processing@78e6173d53938f3ca1067f426d97be477961eb23 # v2
         with:
           dependencytrack_hostname: ${{ vars.DEPENDENCYTRACK_HOSTNAME }}
           dependencytrack_apikey: ${{ secrets.DEPENDENCYTRACK_APIKEY }}

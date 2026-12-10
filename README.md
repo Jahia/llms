@@ -245,6 +245,10 @@ https://www.example.com/news/launch.md       a vanity URL (/news/launch) as Mark
   reference, a list of news) does not: when it is published alone, the Markdown of the page follows up
   to ten minutes later (`cache.expiration` of the two `md` views), where the HTML follows at once.
 - An address that names a template (`about.print.html.md`) has no Markdown version.
+- Any address that ends in `.md` is taken by the module, except the ones under the paths Jahia keeps
+  for itself (`/files`, `/modules`, `/css` and the others listed in the second rule of
+  `last-urlrewrite-llms.xml`). A static `.md` file that the web application serves from any other
+  path, such as `/errors/notes.md`, is therefore not served: the address answers 404.
 
 **Discovery links.** Each published page of a site where the module is enabled carries two links in its
 `<head>`, so that an agent holding a page finds the rest:
