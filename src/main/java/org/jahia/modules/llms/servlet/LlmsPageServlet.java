@@ -110,11 +110,13 @@ public class LlmsPageServlet extends HttpServlet {
             response.sendError(HttpServletResponse.SC_NOT_FOUND);
             return;
         }
+        // The public URL of the site when one is saved with its files, else the host the visitor asked.
+        String origin = MarkdownResponse.origin(request, target.siteKey());
         // Jahia trims what a view writes: a text file ends with a line break.
-        markdown = markdown.strip().replace(NativeMarkdown.PAGE_URL, MarkdownResponse.onHost(request, page))
-                .replace(NativeMarkdown.ORIGIN, MarkdownResponse.onHost(request, "")) + "\n";
+        markdown = markdown.strip().replace(NativeMarkdown.PAGE_URL, origin + page)
+                .replace(NativeMarkdown.ORIGIN, origin) + "\n";
         response.setHeader("Cache-Control", "public, no-cache");
-        if (MarkdownResponse.notModified(request, response, markdown, MarkdownResponse.onHost(request, page), target.siteKey())) {
+        if (MarkdownResponse.notModified(request, response, markdown, origin + page, target.siteKey())) {
             return;
         }
         byte[] body = markdown.getBytes(StandardCharsets.UTF_8);

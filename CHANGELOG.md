@@ -1,5 +1,16 @@
 # Changelog
 
+## Unreleased
+
+### Changed
+
+* **The Markdown version of a page uses the Public site URL of the site.** Its `url`, its `canonical`
+  link and the links of the page started with the host of the request, while llms.txt uses the Public
+  site URL saved with the files (`j:llmsBaseUrl`). Behind a CDN or a reverse proxy that sends Jahia an
+  internal host name, llms.txt linked to the public site and every Markdown version named the internal
+  host. The saved URL is now read in live when a Markdown version is served; a site that saved none keeps
+  the host of the request. The Markdown Jahia keeps in its cache still holds no host.
+
 ## 2.0.1 (2026-12-01)
 
 ### Fixed
