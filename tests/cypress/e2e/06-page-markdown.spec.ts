@@ -437,4 +437,37 @@ describe('the Markdown version of a page (page.html.md)', () => {
         serveMarkdown(true);
         fetchFile(`${HOME}.md`).its('status').should('eq', 200);
     });
+
+    it('starts its addresses with the Public site URL saved with the files, whatever host was asked', () => {
+        const PUBLIC = `/sites/${SITE}/home/public-url`;
+        addNode({
+            parentPathOrId: `/sites/${SITE}/home`,
+            primaryNodeType: 'jnt:page',
+            name: 'public-url',
+            properties: [{name: 'jcr:title', value: 'Public URL', language: 'en'}, {name: 'j:templateName', value: 'simple'}],
+            children: [{
+                name: 'area-main',
+                primaryNodeType: 'jnt:contentList',
+                children: [{
+                    name: 'text',
+                    primaryNodeType: 'jnt:bigText',
+                    properties: [{name: 'text', value: `<p><a href="/sites/${SITE}/home.html">Back home</a></p>`, language: 'en'}]
+                }]
+            }]
+        });
+        publishAndWaitJobEnding(PUBLIC, ['en']);
+        // A CDN or a proxy in front of Jahia may give it an internal host name.
+        saveAsRoot(SITE, {baseUrl: 'https://www.example.com'});
+        fetchFile(`${PUBLIC}.html.md`, {Host: 'internal-origin.test'}).then(response => {
+            expect(response.status).to.eq(200);
+            expect(response.body).to.contain(`\nurl: "https://www.example.com${PUBLIC}.html"\n`);
+            expect(response.body).to.contain(`[Back home](https://www.example.com/sites/${SITE}/home.html)`);
+            expect(response.body).to.not.contain('internal-origin.test').and.to.not.contain('.invalid');
+            expect(response.headers.link).to.contain(`<https://www.example.com${PUBLIC}.html>; rel="canonical"`);
+        });
+        // A blank Public site URL is removed: the host of the request is written again.
+        saveAsRoot(SITE, {baseUrl: ''});
+        fetchFile(`${PUBLIC}.html.md`, {Host: 'internal-origin.test'})
+            .its('body').should('contain', `\nurl: "http://internal-origin.test${PUBLIC}.html"\n`);
+    });
 });

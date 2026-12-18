@@ -46,6 +46,7 @@ One tab per file, and a **Settings** tab for who administers the site.
    one llms-full.txt, in the language they were generated in.
 2. Check the **Public site URL**: the scheme, host and optional port the links start with
    (`https://www.example.com`). It is preset from the server name of the site and saved with the files.
+   Once published, the Markdown versions of the pages start their addresses with it too.
 3. Select **Generate**. Nothing is saved: the proposal replaces the text of the editor, and
    **Discard changes** brings the saved file back.
 4. Review and edit the text, then select **Save and publish**.
@@ -210,6 +211,10 @@ https://www.example.com/news/launch.md       a vanity URL (/news/launch) as Mark
 
 - It is the page as a visitor without an account gets it, whoever asks: a signed-in user gets the same
   text. A page that is not published or not open to visitors has no Markdown version (404).
+- Its addresses (the `url` below, the `canonical` and the links of the page) start with the **Public
+  site URL** published with the files of the site, as in llms.txt. A site that has saved none gets the
+  scheme, host and port of the request: behind a CDN or a proxy that gives Jahia an internal host name,
+  that internal name. `X-Forwarded-Host` is not read.
 - Served as `text/markdown`, with an `ETag` and a `Link: <page>; rel="canonical"` header. The reference
   is the page a visitor reads: `about.html` for both `about.html.md` and `about.md`, the vanity URL for
   a vanity URL.

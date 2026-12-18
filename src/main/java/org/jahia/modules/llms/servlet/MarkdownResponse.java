@@ -3,6 +3,8 @@ package org.jahia.modules.llms.servlet;
 import org.jahia.bin.Jahia;
 import org.jahia.modules.llms.service.LlmsService;
 import org.jahia.modules.llms.service.internal.DiscoveryLinks;
+import org.jahia.modules.llms.service.internal.PublicUrls;
+import org.jahia.services.content.JCRNodeWrapper;
 import org.jahia.services.content.JCRSessionFactory;
 
 import javax.jcr.RepositoryException;
@@ -57,6 +59,42 @@ public final class MarkdownResponse {
         int port = request.getServerPort();
         boolean standard = ("http".equals(request.getScheme()) && port == 80) || ("https".equals(request.getScheme()) && port == 443);
         return request.getScheme() + "://" + request.getServerName() + (standard ? "" : ":" + port) + path;
+    }
+
+    /**
+     * The scheme, host and port the addresses of a Markdown version start with: the public URL saved with
+     * the files of the site (the "Public site URL" of the panel, {@code j:llmsBaseUrl}), as llms.txt uses,
+     * else the host the visitor asked. Behind a CDN or a proxy that gives Jahia an internal host name, the
+     * request alone would write that name in every Markdown version.
+     *
+     * @param request the request
+     * @param siteKey the key of the site of the page
+     * @return the origin, without a trailing slash
+     */
+    public static String origin(HttpServletRequest request, String siteKey) {
+        return originOf(request, publicBase(siteKey));
+    }
+
+    /**
+     * @param request the request
+     * @param base    the public base URL saved for the site, or null
+     * @return {@code base} when it is a scheme, a host and an optional port, else the origin of the request
+     */
+    static String originOf(HttpServletRequest request, String base) {
+        return base != null && PublicUrls.BASE_URL.matcher(base).matches() ? base : onHost(request, "");
+    }
+
+    /**
+     * The public base URL saved with the files of the site and published with them. Read in live, as the
+     * visitor: never a value of the request, so what is served does not depend on a header a visitor sends.
+     */
+    private static String publicBase(String siteKey) {
+        try {
+            JCRNodeWrapper site = LlmsService.siteNode(JCRSessionFactory.getInstance().getCurrentUserSession("live"), siteKey);
+            return site == null || !site.hasProperty(LlmsService.BASE_URL) ? null : site.getProperty(LlmsService.BASE_URL).getString();
+        } catch (RepositoryException e) {
+            return null;
+        }
     }
 
     /** The llms.txt of the site of the page, when the visitor can read one. */
