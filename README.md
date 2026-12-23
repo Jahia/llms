@@ -31,7 +31,7 @@ with the rights of the guest user.
 
 ## Install
 
-1. Install the module from the Jahia Store or the module manager. It needs Jahia 8.2.2 or later, app-shell 4.1 and the
+1. Install the module from the Jahia Store or the module manager. It needs Jahia 8.2.3.11 or later, app-shell 4.1 and the
    modules `jcontent` and `graphql-dxm-provider`.
 2. Enable it on the site: **Administration > Sites > (site) > Modules**.
 3. Open **jContent > Additional > SEO > llms.txt**. You need the **publish** permission on the site.
