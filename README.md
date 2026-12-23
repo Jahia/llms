@@ -31,7 +31,7 @@ with the rights of the guest user.
 
 ## Install
 
-1. Install the module from the Jahia Store or the module manager. It needs Jahia 8.2 or later and the
+1. Install the module from the Jahia Store or the module manager. It needs Jahia 8.2.2 or later, app-shell 4.1 and the
    modules `jcontent` and `graphql-dxm-provider`.
 2. Enable it on the site: **Administration > Sites > (site) > Modules**.
 3. Open **jContent > Additional > SEO > llms.txt**. You need the **publish** permission on the site.
@@ -452,8 +452,9 @@ reads: `j:llms` in live and both URLs, and it links to the panel.
 
 ## Build and tests
 
-Maven 3.8 and Java 17 (pinned in `mise.toml`). The front end (React 18, Moonstone, webpack Module
-Federation for app-shell 3) is built by `frontend-maven-plugin` with Node 22 and Yarn 1. The preview
+Maven 3.8 and Java 17 (pinned in `mise.toml`). The front end (React 18, Moonstone, Vite and
+`@jahia/vite-federation-plugin` for app-shell 4.1) is built by `frontend-maven-plugin` with Node 22 and
+Yarn 4 (`.yarn/releases`, through `yarnPath`). The preview
 uses `marked` and `dompurify`.
 
 ```bash

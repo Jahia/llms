@@ -4,7 +4,7 @@
     <parent>
         <groupId>org.jahia.modules</groupId>
         <artifactId>jahia-modules</artifactId>
-        <version>8.2.0.0</version>
+        <version>8.2.2.0</version>
         <relativePath />
     </parent>
     <artifactId>llms</artifactId>
@@ -21,9 +21,10 @@
     </scm>
 
     <properties>
-        <!-- jcontent hosts the panel; graphql-dxm-provider serves the generate and save fields. -->
-        <jahia-depends>default,jcontent,graphql-dxm-provider</jahia-depends>
-        <yarn.arguments>build:production</yarn.arguments>
+        <!-- jcontent hosts the panel; graphql-dxm-provider serves the generate and save fields;
+             app-shell 4.1 loads the Vite build of the panel. -->
+        <jahia-depends>default,app-shell=4.1,jcontent,graphql-dxm-provider</jahia-depends>
+        <yarn.arguments>build</yarn.arguments>
         <sonar.sources>src/javascript,src/main/java</sonar.sources>
         <!-- Two SonarQube rules left out, in the files of the panel where they were raised and nowhere else.
              Both were looked at in an accessibility review, which kept the code as it is.

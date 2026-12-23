@@ -1,16 +1,13 @@
 {
   "name": "@jahia/llms",
   "version": "2.0.2-SNAPSHOT",
-  "packageManager": "yarn@1.22.22",
+  "packageManager": "yarn@4.19.0",
   "description": "jContent panel to write, generate and publish a site's llms.txt and llms-full.txt",
-  "main": "index.js",
   "repository": "git@github.com:Jahia/llms.git",
   "author": "Jahia Core Team <core@jahia.com>",
   "license": "MIT",
   "scripts": {
-    "build": "yarn lint && yarn webpack",
-    "webpack": "webpack",
-    "build:production": "yarn build --mode=production",
+    "build": "yarn lint && vite build",
     "clean": "rimraf src/main/resources/javascript/apps",
     "lint:js": "eslint --ext js,jsx .",
     "lint:js:fix": "yarn lint:js --fix",
@@ -18,7 +15,8 @@
     "lint:css:fix": "yarn lint:css --fix",
     "lint": "yarn lint:js && yarn lint:css",
     "lint:fix": "yarn lint:js:fix && yarn lint:css:fix",
-    "sync-pom": "sync-pom-version --use-yarn"
+    "sync-pom": "sync-pom-version --use-yarn",
+    "watch": "vite build --watch"
   },
   "jahia": {
     "remotes": {
@@ -26,50 +24,49 @@
     }
   },
   "dependencies": {
+    "@apollo/client": "^3.8.2",
     "@jahia/data-helper": "^1.1.14",
     "@jahia/moonstone": "2.20.3",
-    "@jahia/ui-extender": "^1.1.1",
     "dompurify": "3.5.1",
-    "i18next": "^26.3.4",
-    "marked": "18.2.1",
-    "prop-types": "^15.7.2",
-    "react": "18.3.1",
-    "react-dom": "18.3.1",
-    "react-i18next": "^12.3.1"
+    "marked": "18.2.1"
+  },
+  "peerDependencies": {
+    "@jahia/ui-extender": "^2.0.0",
+    "i18next": ">=23.16.8 <27",
+    "react": "^18.3.1 || ^19.0.0",
+    "react-dom": "^18.3.1 || ^19.0.0",
+    "react-i18next": ">=15.7.4 <18",
+    "react-redux": "^9.3.0"
   },
   "devDependencies": {
-    "@babel/core": "^7.13.10",
-    "@babel/plugin-syntax-dynamic-import": "^7.8.3",
-    "@babel/preset-env": "^7.13.12",
-    "@babel/preset-react": "^7.12.13",
-    "@cyclonedx/webpack-plugin": "^5.3.3",
     "@jahia/eslint-config": "^1.1.0",
-    "@jahia/webpack-config": "^1.1.0",
-    "babel-loader": "^10.1.1",
-    "clean-webpack-plugin": "^4.0.0",
-    "copy-webpack-plugin": "^14.0.0",
-    "css-loader": "^7.1.5",
+    "@jahia/ui-extender": "2.0.0",
+    "@jahia/vite-federation-plugin": "^0.2.1",
     "eslint": "^6.8.0",
     "eslint-plugin-jest": "^23.3.0",
     "eslint-plugin-react": "^7.17.0",
     "eslint-plugin-react-hooks": "^7.1.1",
+    "graphql": "^15.10.3",
+    "i18next": "23.16.8",
+    "prop-types": "^15.7.2",
+    "react": "18.3.1",
+    "react-dom": "18.3.1",
+    "react-i18next": "15.7.4",
+    "react-redux": "9.3.0",
     "rimraf": "^6.1.4",
-    "style-loader": "^4.0.0",
+    "rollup-plugin-sbom": "^5.0.4",
     "stylelint": "^16.26.1",
     "stylelint-config-css-modules": "^4.6.0",
     "stylelint-config-standard-scss": "^16.0.0",
     "stylelint-order": "^8.1.3",
     "sync-pom-version-to-package": "^1.6.1",
-    "webpack": "^5.102.1",
-    "webpack-cli": "^7.3.1"
+    "vite": "^8.4.5"
   },
   "resolutions": {
-    "**/cacache/glob": "^14.0.3",
-    "**/isomorphic-fetch/node-fetch": "^2.7.0",
-    "**/external-editor/tmp": "^0.2.6",
-    "**/flat-cache/flatted": "^3.4.2",
     "serialize-javascript": "^7.1.3",
     "source-map-js": "^1.2.2",
-    "ip-address": "^10.7.6"
-  }
+    "ip-address": "^10.7.6",
+    "@jahia/data-helper/react": "18.3.1"
+  },
+  "type": "module"
 }

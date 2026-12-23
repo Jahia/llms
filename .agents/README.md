@@ -8,7 +8,7 @@ This file holds what is specific to this module.
 
 | Part | Where | Role |
 |---|---|---|
-| Panel | `src/javascript/Llms/` | jContent > Additional > SEO > llms.txt (`jcontent-siteSettingsSeo:75`), React 18, Moonstone, webpack (app-shell 3) |
+| Panel | `src/javascript/Llms/` | jContent > Additional > SEO > llms.txt (`jcontent-siteSettingsSeo:75`), React 18, Moonstone, Vite (app-shell 4.1) |
 | GraphQL | `src/main/java/.../graphql/` | `llms { generate }` (publish on the site), `llms { save }` (modify + publish) |
 | Service | `.../service/LlmsService.java` | generation and save; limits from `LlmsConfig` (PID `org.jahia.modules.llms`) |
 | Walk | `.../service/internal/SiteWalker.java` | pages as `guest` in `live`, sections, exclusions |
@@ -25,7 +25,7 @@ names stable.
 - **The panel route is `/jahia/jcontent/<site>/<lang>/apps/siteSettingsSeo/llms`**, not
   `.../siteSettingsSeo/llms` (that URL redirects to the home page).
 - **`mvn clean` empties `javascript/apps`** (maven-clean-plugin fileset). A build with
-  `-Dskip.yarn` after a clean packages a jar without the panel: run `yarn build:production` first, then
+  `-Dskip.yarn` after a clean packages a jar without the panel: run `yarn build` first, then
   `mvn package` without `clean`, or the full `mvn clean install`.
 - **Generated links use the public URL saved per site, never the request host.** The fetch for
   llms-full.txt goes to this Jahia's own address (config `renderBaseUrl`, else 127.0.0.1 on the request's
