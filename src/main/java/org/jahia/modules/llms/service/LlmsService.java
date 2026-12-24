@@ -4,6 +4,7 @@ import org.jahia.bin.Jahia;
 import org.jahia.modules.llms.service.internal.HtmlToMarkdown;
 import org.jahia.modules.llms.service.internal.PageFetcher;
 import org.jahia.modules.llms.service.internal.PublicUrls;
+import org.jahia.modules.llms.service.internal.RenderedPages;
 import org.jahia.modules.llms.service.internal.SectionFile;
 import org.jahia.modules.llms.service.internal.SiteWalker;
 import org.jahia.services.content.JCRCallback;
@@ -102,6 +103,8 @@ public class LlmsService {
     // The configuration of the module, replaced whole each time it changes: a generation that started
     // with one keeps it to its end.
     private final AtomicReference<Limits> limits = new AtomicReference<>();
+    /** The pages Jahia keeps rendered, which carry the discovery links as they were when rendered. */
+    private final RenderedPages renderedPages;
     private volatile boolean servePageMarkdown = true;
     private volatile boolean discoveryLinks = true;
     /** What a generation lists when the site has no configuration of its own. */
@@ -127,6 +130,18 @@ public class LlmsService {
         thread.setDaemon(true);
         return thread;
     });
+
+    /** The service as OSGi creates it. */
+    public LlmsService() {
+        this(new RenderedPages());
+    }
+
+    /**
+     * @param renderedPages the pages Jahia keeps rendered
+     */
+    LlmsService(RenderedPages renderedPages) {
+        this.renderedPages = renderedPages;
+    }
 
     /**
      * Where one file stands in live.
@@ -215,10 +230,29 @@ public class LlmsService {
             LOGGER.warn("renderBaseUrl is not a scheme, a host and an optional port: ignored, pages are rendered on 127.0.0.1");
         }
         Limits configured = Limits.of(config);
+        // The two settings the discovery links of a page are written from, when they change. None for the
+        // first configuration (no limits yet): it has no earlier value to differ from, and a flush at each
+        // start of Jahia or of the module would cost every site its rendered pages.
+        List<String> switched = new ArrayList<>();
+        if (limits.get() != null) {
+            addIfSwitched(switched, "servePageMarkdown", servePageMarkdown, config.servePageMarkdown());
+            addIfSwitched(switched, "discoveryLinks", discoveryLinks, config.discoveryLinks());
+        }
         limits.set(configured);
         this.servePageMarkdown = config.servePageMarkdown();
         this.discoveryLinks = config.discoveryLinks();
         defaults.set(SiteSettings.of(configured, config));
+        if (!switched.isEmpty()) {
+            // One flush, after the new values are in place: Jahia keeps each page with the links of its
+            // head as they were rendered, and would go on serving them with the earlier state.
+            renderedPages.forget(String.join(", ", switched));
+        }
+    }
+
+    private static void addIfSwitched(List<String> switched, String setting, boolean before, boolean now) {
+        if (before != now) {
+            switched.add(setting + " is now " + now);
+        }
     }
 
     /**

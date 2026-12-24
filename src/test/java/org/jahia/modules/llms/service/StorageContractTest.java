@@ -25,7 +25,7 @@ class StorageContractTest {
     @Test
     void thePanelKeepsItsRouteAndTheModuleItsKey() throws IOException {
         // content-governance links to /jahia/jcontent/<site>/<lang>/apps/siteSettingsSeo/llms.
-        assertThat(Files.readString(Path.of("src/javascript/init.js"), StandardCharsets.UTF_8))
+        assertThat(Files.readString(Path.of("src/javascript/init.jsx"), StandardCharsets.UTF_8))
                 .contains("registry.add('adminRoute', 'siteSettingsSeo/llms'");
         // The key other modules name in Jahia-Depends and look for in a site's installed modules.
         assertThat(Files.readString(Path.of("pom.xml"), StandardCharsets.UTF_8)).contains("<artifactId>llms</artifactId>");

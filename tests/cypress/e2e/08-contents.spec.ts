@@ -8,7 +8,7 @@ const RULES = `query ($siteKey: String!) {
 
 // What the content editor shows for a node: its sections and the groups of fields in each.
 const EDIT_FORM = `query ($path: String!) {
-    forms { editForm(uuidOrPath: $path, uiLocale: "en", locale: "en") { sections { name fieldSets { name } } } }
+    forms { editForm(uuidOrPath: $path, uiLocale: "en", locale: "en") { sections { name fieldSets { name visible } } } }
 }`;
 
 /** An ordinary editor: every assertion on what the editor shows is made with this account, not with root. */
@@ -81,8 +81,10 @@ describe('contents shown as a page, and the configuration of one site', () => {
     /** Whether the content editor offers the option List in llms.txt on a page, to that user. */
     const optionShownTo = (user: User, path: string) => gql(user, EDIT_FORM, {path}).then(response => {
         expect(errorOf(response)).to.eq(null);
-        const sections = response.body.data.forms.editForm.sections as {fieldSets: {name: string}[]}[];
-        return sections.some(section => section.fieldSets.some(fieldSet => fieldSet.name === 'jmix:llmsListed'));
+        const sections = response.body.data.forms.editForm.sections as {fieldSets: {name: string, visible: boolean}[]}[];
+        // Jahia 8.2.4 returns a field set its user may not use with visible false, where older releases leave
+        // it out: the content editor shows only the visible ones.
+        return sections.some(section => section.fieldSets.some(fieldSet => fieldSet.name === 'jmix:llmsListed' && fieldSet.visible));
     });
 
     it('offers the option List in llms.txt only to who holds its permission on the site', () => {

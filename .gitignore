@@ -21,3 +21,10 @@ coverage/
 .DS_Store
 .yalc
 yalc.lock
+
+# Yarn 4
+.yarn/*
+!.yarn/releases
+
+# Vite temporary files
+.__*
