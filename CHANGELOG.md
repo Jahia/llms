@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased
+
+### Fixed
+
+* Switching `servePageMarkdown` off or on left the pages Jahia had already rendered with the earlier
+  state of their `<link rel="alternate" type="text/markdown">`: a page kept a link to a Markdown version
+  that answered 404, until its cache entry was renewed. The module now flushes the HTML output cache of
+  each node when the value of `servePageMarkdown` changes.
+
 ## 2.0.1 (2026-12-01)
 
 ### Fixed
