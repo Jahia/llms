@@ -4,10 +4,11 @@
 
 ### Fixed
 
-* Switching `servePageMarkdown` off or on left the pages Jahia had already rendered with the earlier
-  state of their `<link rel="alternate" type="text/markdown">`: a page kept a link to a Markdown version
-  that answered 404, until its cache entry was renewed. The module now flushes the HTML output cache of
-  each node when the value of `servePageMarkdown` changes.
+* Switching `servePageMarkdown` or `discoveryLinks` off or on left the pages Jahia had already rendered
+  with the earlier state of their discovery links: a page kept a
+  `<link rel="alternate" type="text/markdown">` to a Markdown version that answered 404, or kept the
+  links that `discoveryLinks=false` removes, until its cache entry was renewed. The module now flushes
+  the HTML output cache of each node when the value of one of the two settings changes.
 
 ## 2.0.1 (2026-12-01)
 

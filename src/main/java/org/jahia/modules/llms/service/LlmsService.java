@@ -230,17 +230,28 @@ public class LlmsService {
             LOGGER.warn("renderBaseUrl is not a scheme, a host and an optional port: ignored, pages are rendered on 127.0.0.1");
         }
         Limits configured = Limits.of(config);
-        // No flush for the first configuration (no limits yet): it has no earlier value to differ from, and
-        // a flush at each start of Jahia or of the module would cost every site its rendered pages.
-        boolean pageMarkdownSwitched = limits.get() != null && servePageMarkdown != config.servePageMarkdown();
+        // The two settings the discovery links of a page are written from, when they change. None for the
+        // first configuration (no limits yet): it has no earlier value to differ from, and a flush at each
+        // start of Jahia or of the module would cost every site its rendered pages.
+        List<String> switched = new ArrayList<>();
+        if (limits.get() != null) {
+            addIfSwitched(switched, "servePageMarkdown", servePageMarkdown, config.servePageMarkdown());
+            addIfSwitched(switched, "discoveryLinks", discoveryLinks, config.discoveryLinks());
+        }
         limits.set(configured);
         this.servePageMarkdown = config.servePageMarkdown();
         this.discoveryLinks = config.discoveryLinks();
         defaults.set(SiteSettings.of(configured, config));
-        if (pageMarkdownSwitched) {
-            // After the new value is in place: Jahia keeps each page with the link to its Markdown version
-            // as it was rendered, and would go on serving it with the earlier state of the switch.
-            renderedPages.forget("servePageMarkdown is now " + config.servePageMarkdown());
+        if (!switched.isEmpty()) {
+            // One flush, after the new values are in place: Jahia keeps each page with the links of its
+            // head as they were rendered, and would go on serving them with the earlier state.
+            renderedPages.forget(String.join(", ", switched));
+        }
+    }
+
+    private static void addIfSwitched(List<String> switched, String setting, boolean before, boolean now) {
+        if (before != now) {
+            switched.add(setting + " is now " + now);
         }
     }
 

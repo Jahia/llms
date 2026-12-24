@@ -18,23 +18,41 @@ describe('the Markdown version of a page (page.html.md)', () => {
     });
 
     after(() => {
-        serveMarkdown(true);
+        // Whatever a test left behind when it failed.
+        configure({servePageMarkdown: 'true', discoveryLinks: 'true'});
         deleteSite(SITE);
     });
 
-    /** Switches the Markdown versions on or off for the whole Jahia, as an operator does in the .cfg file. */
-    const serveMarkdown = (served: boolean) => {
+    /** Sets values of the module configuration for the whole Jahia, as an operator does in the .cfg file. */
+    const configure = (properties: Record<string, string>) => {
         cy.request({
             method: 'POST',
             url: '/modules/api/provisioning',
             auth: {user: 'root', pass: Cypress.env('SUPER_USER_PASSWORD')},
             headers: {'Content-Type': 'application/json'},
-            body: [{editConfiguration: 'org.jahia.modules.llms', properties: {servePageMarkdown: String(served)}}]
+            body: [{editConfiguration: 'org.jahia.modules.llms', properties}]
         }).its('status').should('eq', 200);
         signOut();
         // The configuration reaches the module a moment after the call returns.
         cy.wait(3000);
     };
+
+    /** Switches the Markdown versions on or off. */
+    const serveMarkdown = (served: boolean) => configure({servePageMarkdown: String(served)});
+
+    /** Switches the discovery links of the pages on or off. */
+    const writeDiscoveryLinks = (written: boolean) => configure({discoveryLinks: String(written)});
+
+    /** The two discovery links in the head of a page, each null when the page does not have it. */
+    const discoveryLinksOf = (path: string) =>
+        fetchFile(path).then(response => {
+            expect(response.status).to.eq(200);
+            const head = new DOMParser().parseFromString(response.body, 'text/html').head;
+            return {
+                markdown: head.querySelector('link[rel="alternate"][type="text/markdown"]'),
+                llms: head.querySelector('link[rel="describedby"]')
+            };
+        });
 
     /** Asks again until the file holds the text: what Jahia kept of a page goes a moment after a publication. */
     const untilItHolds = (path: string, text: string, tries = 15): void => {
@@ -436,5 +454,28 @@ describe('the Markdown version of a page (page.html.md)', () => {
         });
         serveMarkdown(true);
         fetchFile(`${HOME}.md`).its('status').should('eq', 200);
+    });
+
+    /** Jahia keeps a rendered page with its links: switching them off must reach a page it already kept. */
+    it('removes the discovery links from a page already rendered when the operator switched them off', () => {
+        // The home page: an earlier test closed the other page to visitors.
+        const HOME = `/sites/${SITE}/home.html`;
+        // Rendered with its two links, and kept by Jahia as such.
+        discoveryLinksOf(HOME).then(links => {
+            expect(links.markdown, 'link to the Markdown version, links on').to.not.eq(null);
+            expect(links.llms, 'link to llms.txt, links on').to.not.eq(null);
+        });
+        writeDiscoveryLinks(false);
+        discoveryLinksOf(HOME).then(links => {
+            expect(links.markdown, 'link to the Markdown version, links off').to.eq(null);
+            expect(links.llms, 'link to llms.txt, links off').to.eq(null);
+        });
+        // Only the links go: the Markdown version still answers.
+        fetchFile(`${HOME}.md`).its('status').should('eq', 200);
+        writeDiscoveryLinks(true);
+        discoveryLinksOf(HOME).then(links => {
+            expect(links.markdown, 'link to the Markdown version, links back on').to.not.eq(null);
+            expect(links.llms, 'link to llms.txt, links back on').to.not.eq(null);
+        });
     });
 });
