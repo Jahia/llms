@@ -66,7 +66,9 @@
     "serialize-javascript": "^7.1.3",
     "source-map-js": "^1.2.2",
     "ip-address": "^10.7.6",
-    "@jahia/data-helper/react": "18.3.1"
+    "@jahia/data-helper/react": "18.3.1",
+    "flat-cache/flatted": "^3.4.2",
+    "external-editor/tmp": "^0.2.6"
   },
   "type": "module"
 }
