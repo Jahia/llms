@@ -4,6 +4,7 @@
 
 ### Fixed
 
+* The llms.txt entry of the SEO menu had no icon.
 * Switching `servePageMarkdown` or `discoveryLinks` off or on left the pages Jahia had already rendered
   with the earlier state of their discovery links: a page kept a
   `<link rel="alternate" type="text/markdown">` to a Markdown version that answered 404, or kept the
